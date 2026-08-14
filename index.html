@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON Editor</title>
+</head>
+<body>
+  <header>
+    <div class="logo">{}</div>
+    <h1>JSON Editor</h1>
+    <div class="spacer"></div>
+    <button class="btn" id="btnFormat">格式化</button>
+    <button class="btn" id="btnMinify">压缩</button>
+    <button class="btn primary" id="btnCopy">复制</button>
+  </header>
+
+  <main>
+    <textarea id="editor" spellcheck="false" placeholder='在此粘贴 JSON，例如：{"name":"pi","tags":["a","b"]}'></textarea>
+  </main>
+
+  <div class="statusbar">
+    <span id="status">就绪</span>
+    <span id="count"></span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
