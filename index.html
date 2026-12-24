@@ -16,7 +16,20 @@
   </header>
 
   <main>
-    <textarea id="editor" spellcheck="false" placeholder='在此粘贴 JSON，例如：{"name":"pi","tags":["a","b"]}'></textarea>
+    <div class="editor-pane">
+      <textarea id="editor" spellcheck="false" placeholder='在此粘贴 JSON，例如：{"name":"pi","tags":["a","b"]}'></textarea>
+    </div>
+    <aside class="tree-pane" aria-label="节点视图">
+      <div class="tree-toolbar">
+        <span class="tree-title">节点视图</span>
+        <span class="spacer"></span>
+        <button class="btn small" type="button" id="btnExpandAll" disabled>全部展开</button>
+        <button class="btn small" type="button" id="btnCollapseAll" disabled>全部收起</button>
+      </div>
+      <div class="tree-scroll">
+        <div class="tree" id="tree"></div>
+      </div>
+    </aside>
   </main>
 
   <div class="statusbar">
