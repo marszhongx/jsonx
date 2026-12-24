@@ -1,13 +1,21 @@
 import './style.css';
 import { parseJson } from './parser.js';
+import { createTreeView } from './tree.js';
 
 const editorEl = document.getElementById('editor');
 const statusEl = document.getElementById('status');
 const countEl = document.getElementById('count');
 const toastEl = document.getElementById('toast');
+const treeEl = document.getElementById('tree');
+const expandAllBtn = document.getElementById('btnExpandAll');
+const collapseAllBtn = document.getElementById('btnCollapseAll');
+
+const treeView = createTreeView(treeEl);
 
 let lastValid = null; // last successfully parsed value
+let hasValid = false; // whether lastValid currently holds a parsed value
 let lastRepaired = false; // whether the current content was auto-repaired
+let treeTimer = 0;
 
 function toast(msg, type) {
   toastEl.textContent = msg;
@@ -21,34 +29,60 @@ function setStatus(text, cls) {
   statusEl.className = cls || '';
 }
 
+function setTreeEnabled(enabled) {
+  expandAllBtn.disabled = !enabled;
+  collapseAllBtn.disabled = !enabled;
+}
+
+function scheduleTree(fn) {
+  clearTimeout(treeTimer);
+  treeTimer = setTimeout(fn, 120);
+}
+
 function parse() {
   const text = editorEl.value.trim();
   if (!text) {
     lastValid = null;
+    hasValid = false;
     lastRepaired = false;
     editorEl.classList.remove('error');
     setStatus('就绪');
     countEl.textContent = '';
+    scheduleTree(() => {
+      treeView.showMessage('暂无内容');
+      setTreeEnabled(false);
+    });
     return;
   }
   const res = parseJson(text);
   if (res.ok) {
     lastValid = res.value;
+    hasValid = true;
     lastRepaired = res.repaired;
+    const value = res.value;
     editorEl.classList.remove('error');
     setStatus(res.repaired ? '✓ 已自动修复不合法 JSON' : '✓ JSON 有效');
     countEl.textContent = text.length + ' 字符';
+    scheduleTree(() => {
+      treeView.render(value);
+      setTreeEnabled(!!treeEl.querySelector('.tree-toggle'));
+    });
   } else {
     lastValid = null;
+    hasValid = false;
     lastRepaired = false;
     editorEl.classList.add('error');
     setStatus('✗ ' + res.error);
     countEl.textContent = text.length + ' 字符';
+    scheduleTree(() => {
+      treeView.showMessage('JSON 无效，暂不显示节点');
+      setTreeEnabled(false);
+    });
   }
 }
 
 function format() {
-  if (lastValid === null) {
+  if (!hasValid) {
     toast('请输入有效的 JSON', 'error');
     return;
   }
@@ -59,7 +93,7 @@ function format() {
 }
 
 function minify() {
-  if (lastValid === null) {
+  if (!hasValid) {
     toast('请输入有效的 JSON', 'error');
     return;
   }
@@ -89,6 +123,8 @@ editorEl.addEventListener('input', parse);
 document.getElementById('btnFormat').addEventListener('click', format);
 document.getElementById('btnMinify').addEventListener('click', minify);
 document.getElementById('btnCopy').addEventListener('click', copy);
+expandAllBtn.addEventListener('click', () => treeView.expandAll());
+collapseAllBtn.addEventListener('click', () => treeView.collapseAll());
 
 // demo
 editorEl.value = JSON.stringify(
